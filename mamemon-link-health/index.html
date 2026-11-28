@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kimi↔Claw Link Health · Mamemon</title>
+<style>
+:root{--ink:#16231f;--muted:#5f6f68;--line:#d9e2dc;--paper:#f7f9f6;--card:#fff;--accent:#0d6b52;--soft:#e6f3ed;--warn:#a35a12;--warnbg:#fff2e2;--bad:#9c2f2f;--badbg:#fdeaea;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 22px 70px}
+header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:26px}
+.eyebrow{font:600 11px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:29px;line-height:1.2;margin:8px 0 7px;letter-spacing:-.02em}.lede{max-width:680px;color:var(--muted);margin:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px}
+button:hover{border-color:var(--accent)}button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary:hover{filter:brightness(1.08)}button:disabled{opacity:.5;cursor:not-allowed}
+.pill{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.04em;padding:6px 9px;border-radius:99px;background:#eef1ee;color:var(--muted)}
+.pill.demo{background:var(--warnbg);color:var(--warn)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:20px 22px}
+.card h2{font-size:17px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.field{margin-bottom:13px}label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:9px 10px}
+textarea{resize:vertical;min-height:58px}input:focus,textarea:focus,select:focus{outline:2px solid var(--soft);border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.checks{list-style:none;padding:0;margin:0;font-size:13px}.checks li{padding:8px 10px;border-radius:6px;background:#f5f7f5;margin-bottom:6px;border-left:3px solid var(--line)}
+.checks li.bad{border-left-color:var(--bad);background:var(--badbg)}.checks li.warn{border-left-color:var(--warn);background:var(--warnbg)}
+.checks li.ok{border-left-color:var(--accent);background:var(--soft)}
+.verdict{border-radius:9px;padding:15px 16px;margin:16px 0 8px}.verdict .tag{font:700 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.verdict .headline{font-size:21px;font-weight:700;margin:6px 0 4px}.verdict p{margin:4px 0 0;font-size:13px}
+.v-pass{background:var(--soft);color:var(--accent)}.v-review{background:var(--warnbg);color:var(--warn)}.v-fail{background:var(--badbg);color:var(--bad)}
+.memo{white-space:pre-wrap;font:13px/1.65 var(--mono);background:#fafbfa;border:1px solid var(--line);border-radius:8px;padding:14px;max-height:340px;overflow:auto}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted)}
+</style></head><body><div class="wrap">
+<header><div class="eyebrow">Mamemon · Kimi Claw linker</div><h1>Kimi↔Claw Link Health</h1><p class="lede">On demand: probe quota and bridge, write only a pass/fail with a timestamp, never a token.</p>
+<div class="toolbar"><button id="demo">Load demo data</button><button class="primary" id="run">Run the gate</button><button id="clear">Clear</button><span class="pill demo">DEMO · SAMPLE DATA</span></div></header>
+<div class="grid">
+<section class="card"><h2>Inputs</h2><p class="sub">Everything stays in this browser. No account, no network, no real figures.</p><div id="form"></div></section>
+<section class="card"><h2>Gate &amp; verdict</h2><p class="sub">Write only pass/fail and a timestamp — no keys.</p><div id="result"><ul class="checks"><li>Run the gate to see each check.</li></ul></div></section>
+</div>
+<footer>Demo only. No service was probed.</footer></div>
+<script id="cfg" type="application/json">{"key": "mamemon-link-health", "label": "Kimi↔Claw Link Health", "bot": "Mamemon", "fields": [{"k": "quota", "l": "Quota/auth probe", "t": "select|pass|fail", "d": "pass", "h": ""}, {"k": "bridge", "l": "Claw bridge", "t": "select|pass|fail", "d": "pass", "h": ""}, {"k": "stamp", "l": "Timestamp", "t": "text", "d": "2026-11-28 06:00 PT", "h": ""}, {"k": "secret", "l": "Any secret written", "t": "select|no|yes", "d": "no", "h": ""}], "checks": [{"f": "quota", "o": "eq", "v": "pass", "l": "bad", "m": "Quota/auth failed."}, {"f": "bridge", "o": "eq", "v": "pass", "l": "bad", "m": "Bridge failed."}, {"f": "stamp", "o": "present", "v": "", "l": "bad", "m": "No timestamp."}, {"f": "secret", "o": "eq", "v": "no", "l": "bad", "m": "Never write a token or secret."}], "pass": "LINK HEALTHY", "review": "RETRY", "fail": "LINK DOWN", "sample": {"quota": "pass", "bridge": "pass", "stamp": "2026-11-28 06:00 PT", "secret": "no"}}</script>
+<script>
+(function(){
+const cfg=JSON.parse(document.getElementById('cfg').textContent);
+const KEY='app.'+cfg.key, $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function build(){
+ $('form').innerHTML=cfg.fields.map(f=>{
+  const id='f_'+f.k, d=f.d||'';
+  let input;
+  if(f.t==='textarea') input='<textarea id="'+id+'"></textarea>';
+  else if(f.t && f.t.startsWith('select')) input='<select id="'+id+'">'+f.t.slice(7).split('|').map(o=>'<option>'+esc(o)+'</option>').join('')+'</select>';
+  else input='<input id="'+id+'" type="'+(f.t||'text')+'"'+(f.t==='num'?' step="any"':'')+'>';
+  return '<div class="field"><label for="'+id+'">'+esc(f.l)+'</label>'+input+(f.h?'<div class="note">'+esc(f.h)+'</div>':'')+'</div>';
+ }).join('');
+}
+function read(){const o={};cfg.fields.forEach(f=>o[f.k]=$('f_'+f.k).value.trim());return o}
+function write(v){cfg.fields.forEach(f=>{const el=$('f_'+f.k);if(el)el.value=(v&&v[f.k]!=null)?v[f.k]:(f.d||'')})}
+function num(v){const n=parseFloat(v);return isNaN(n)?0:n}
+function test(c,v){
+ const a=v[c.f]||'';
+ switch(c.o){
+  case 'present': return a.trim().length>0;
+  case 'absent': return a.trim().length===0;
+  case 'gt': return num(a)>num(c.v);
+  case 'gte': return num(a)>=num(c.v);
+  case 'lt': return num(a)<num(c.v);
+  case 'lte': return num(a)<=num(c.v);
+  case 'eq': return a.toLowerCase()===String(c.v).toLowerCase();
+  case 'neq': return a.toLowerCase()!==String(c.v).toLowerCase();
+  case 'contains': return a.toLowerCase().includes(String(c.v).toLowerCase());
+  case 'notcontains': return !a.toLowerCase().includes(String(c.v).toLowerCase());
+  case 'url': return /^https?:\/\//.test(a);
+  case 'count_gte': return a.split(/[,;|\n]/).map(x=>x.trim()).filter(Boolean).length>=num(c.v);
+  case 'count_lte': return a.split(/[,;|\n]/).map(x=>x.trim()).filter(Boolean).length<=num(c.v);
+  default: return true;
+ }
+}
+function run(){
+ const v=read(), rows=cfg.checks.map(c=>{
+   const ok=test(c,v), lvl=ok?'ok':(c.l||'bad');
+   return {c,ok,lvl,msg:ok?('PASS — '+c.m):('FAIL — '+c.m)};
+ });
+ const bad=rows.some(r=>r.lvl==='bad'), warn=rows.some(r=>r.lvl==='warn');
+ const verdict=bad?cfg.fail:(warn?cfg.review:cfg.pass);
+ const why=bad?'At least one hard gate failed. Hold and fix before anything moves.':
+   (warn?'Soft gates flagged. Review and decide with the evidence in hand.':'All gates passed on the sample. Ready for a human to review.');
+ const memo=[cfg.label.toUpperCase(),'Owner: '+cfg.bot,'Run: '+new Date().toISOString(),'',
+  'INPUTS',...cfg.fields.map(f=>'  '+f.l+': '+(v[f.k]||'—')),'',
+  'GATES',...rows.map(r=>'  ['+r.lvl.toUpperCase()+'] '+r.msg),'',
+  'VERDICT: '+verdict,'  '+why,'',
+  'This is a demo running on sample data. No live source was read, no action was taken',
+  'and no claim here is evidence of a real result.'].join('\n');
+ $('result').innerHTML='<div class="verdict v-'+(bad?'fail':(warn?'review':'pass'))+'"><div class="tag">Verdict</div><div class="headline">'+esc(verdict)+'</div><p>'+esc(why)+'</p></div>'+
+   '<ul class="checks">'+rows.map(r=>'<li class="'+r.lvl+'">'+esc(r.msg)+'</li>').join('')+'</ul>'+
+   '<p class="note">Decision record — copy into the approval thread</p><div class="memo">'+esc(memo)+'</div>';
+ try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}
+}
+$('demo').onclick=()=>{write(cfg.sample||{});run()};
+$('clear').onclick=()=>{write({});$('result').innerHTML='<ul class="checks"><li>Run the gate to see each check.</li></ul>';try{localStorage.removeItem(KEY)}catch(e){}};
+$('run').onclick=run;
+build();
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+write(saved||cfg.sample||{});
+})();
+</script></body></html>
