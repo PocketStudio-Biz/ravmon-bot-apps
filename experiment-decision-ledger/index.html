@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment Decision Ledger · Leomon</title>
+<style>
+  :root{
+    --ink:#16231f; --muted:#5f6f68; --line:#d9e2dc; --paper:#f7f9f6;
+    --card:#ffffff; --accent:#0d6b52; --accent-soft:#e6f3ed; --warn:#a35a12;
+    --warn-soft:#fff2e2; --bad:#9c2f2f; --bad-soft:#fdeaea; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:34px 22px 70px}
+  header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:26px}
+  .eyebrow{font:600 11px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+  h1{font-size:30px;line-height:1.2;margin:8px 0 7px;letter-spacing:-.02em}
+  .lede{max-width:660px;color:var(--muted);margin:0}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);padding:8px 13px}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:20px 22px}
+  .card h2{font-size:17px;margin:0 0 4px}
+  .card .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .field{margin-bottom:13px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  input,textarea,select{width:100%;font:inherit;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:7px;padding:9px 10px}
+  textarea{resize:vertical;min-height:58px}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .lockbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .pill{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.04em;padding:6px 9px;border-radius:99px;
+    background:#eef1ee;color:var(--muted)}
+  .pill.locked{background:var(--accent-soft);color:var(--accent)}
+  .pill.open{background:var(--warn-soft);color:var(--warn)}
+  .pill.draft{background:#eef1ee;color:var(--muted)}
+  .muted{color:var(--muted)}
+  .empty{border:1px dashed var(--line);border-radius:9px;padding:26px 18px;text-align:center;color:var(--muted);font-size:13px}
+  .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:16px}
+  .fact{background:#fff;padding:10px 12px}
+  .fact .k{font:600 10px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .fact .v{font-size:14px;margin-top:4px;word-break:break-word}
+  .verdict{border-radius:9px;padding:15px 16px;margin:14px 0}
+  .verdict .tag{font:700 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+  .verdict .headline{font-size:21px;font-weight:700;margin:6px 0 4px}
+  .verdict p{margin:4px 0 0;font-size:13px}
+  .v-scale{background:var(--accent-soft);color:var(--accent)}
+  .v-iterate{background:var(--warn-soft);color:var(--warn)}
+  .v-stop{background:var(--bad-soft);color:var(--bad)}
+  .v-data{background:#eef1ee;color:var(--muted)}
+  .flags{list-style:none;padding:0;margin:12px 0 0;font-size:13px}
+  .flags li{padding:7px 10px;border-radius:6px;background:#f5f7f5;margin-bottom:6px;border-left:3px solid var(--line)}
+  .flags li.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+  .flags li.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+  .memo{white-space:pre-wrap;font:13px/1.65 var(--mono);background:#fafbfa;border:1px solid var(--line);
+    border-radius:8px;padding:14px;color:#2b3a34;max-height:340px;overflow:auto}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--muted)}
+  code{font-family:var(--mono);background:#eef1ee;padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Proposed by Leomon · Growth Analyst</div>
+    <h1>Experiment Decision Ledger</h1>
+    <p class="lede">Pre-register the plan, lock it before you see results, then let the numbers make the call. No moving the goalposts after the fact.</p>
+    <div class="toolbar">
+      <button id="sample">Load sample experiment</button>
+      <button id="reset">Reset</button>
+      <span class="pill draft" id="statePill">DRAFT — NOT LOCKED</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Pre-registration</h2>
+      <p class="sub">Fill this in before the test starts. Locking closes the fields and stamps the time.</p>
+      <form id="pre" autocomplete="off">
+        <div class="field"><label for="name">Experiment name</label><input id="name"></div>
+        <div class="row">
+          <div class="field"><label for="owner">Owner</label><input id="owner"></div>
+          <div class="field"><label for="metric">Primary metric</label><input id="metric" placeholder="e.g. checkout conversion rate"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="baseline">Baseline</label><input id="baseline" type="number" step="any"></div>
+          <div class="field"><label for="unit">Unit</label><input id="unit" placeholder="% , $ , signups"></div>
+        </div>
+        <div class="field"><label for="direction">Direction that counts as improvement</label>
+          <select id="direction"><option value="up">Higher is better</option><option value="down">Lower is better</option></select>
+        </div>
+        <div class="row">
+          <div class="field"><label for="start">Window start</label><input id="start" type="date"></div>
+          <div class="field"><label for="end">Window end</label><input id="end" type="date"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="scaleAt">Scale if better by ≥</label><input id="scaleAt" type="number" step="any" placeholder="% change"></div>
+          <div class="field"><label for="stopAt">Stop if worse by ≥</label><input id="stopAt" type="number" step="any" placeholder="% change"></div>
+        </div>
+        <div class="field"><label for="diagnostics">Supporting diagnostics (comma separated)</label><input id="diagnostics" placeholder="AOV, bounce rate, support tickets"></div>
+        <div class="field"><label for="hypothesis">Hypothesis</label><textarea id="hypothesis"></textarea></div>
+        <div class="lockbar"><button class="primary" id="lock" type="button">Lock plan</button><span class="muted" id="lockHint">This is the point of no return.</span></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Decision memo</h2>
+      <p class="sub">Locked plan, data-quality gate, and a written verdict — correlation kept separate from causation.</p>
+      <div id="lockedView"><div class="empty">Nothing locked yet.<br>Lock a pre-registration to open the closing window.</div></div>
+      <div id="closeArea" style="display:none">
+        <div class="row" style="margin-top:16px">
+          <div class="field"><label for="observed">Observed primary metric</label><input id="observed" type="number" step="any"></div>
+          <div class="field"><label for="n">Sample size</label><input id="n" type="number" step="any"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="gaps">Tracking gaps (%)</label><input id="gaps" type="number" step="any" value="0"></div>
+          <div class="field"><label for="bot">Demo / bot traffic (%)</label><input id="bot" type="number" step="any" value="0"></div>
+        </div>
+        <div class="field"><label for="note">What else changed during the window?</label><textarea id="note" placeholder="Leave blank if nothing known"></textarea></div>
+        <button class="primary" id="decide">Run decision gate</button>
+      </div>
+      <div id="result"></div>
+    </section>
+  </div>
+
+  <footer>Everything stays in this browser — no account, no network, no data leaves the page. The interval shown is indicative, not a precise estimate; a locked plan stops metric shopping, it does not prove causation.</footer>
+</div>
+
+<script>
+const K='ledger.v1';
+const fields=['name','owner','metric','baseline','unit','direction','start','end','scaleAt','stopAt','diagnostics','hypothesis'];
+const out=['observed','n','gaps','bot','note'];
+let plan=null;
+const $=id=>document.getElementById(id);
+
+function load(){
+  try{plan=JSON.parse(localStorage.getItem(K)||'null')}catch(e){plan=null}
+  render();
+}
+function save(){localStorage.setItem(K,JSON.stringify(plan))}
+function render(){
+  const locked=!!plan&&!!plan.lockedAt;
+  fields.forEach(id=>{$(id).disabled=locked; if(plan) $(id).value=plan[id]??''});
+  $('lock').disabled=locked;
+  $('lockHint').textContent=locked?'Locked — fields closed':(plan?'Review, then lock':'This is the point of no return.');
+  const pill=$('statePill');
+  pill.className='pill '+(locked?'locked':'draft');
+  pill.textContent=locked?('LOCKED '+plan.lockedAt.slice(0,16).replace('T',' ')):'DRAFT — NOT LOCKED';
+  $('closeArea').style.display=locked?'block':'none';
+  out.forEach(id=>$(id).disabled=!locked);
+  const lv=$('lockedView');
+  if(!locked){lv.innerHTML='<div class="empty">Nothing locked yet.<br>Lock a pre-registration to open the closing window.</div>';return}
+  lv.innerHTML='<div class="facts">'+
+    [['Metric',plan.metric],['Baseline',plan.baseline+' '+plan.unit],['Window',plan.start+' → '+plan.end],
+     ['Scale at',plan.scaleAt+'% better'],['Stop at',plan.stopAt+'% worse'],['Owner',plan.owner]]
+    .map(([k,v])=>'<div class="fact"><div class="k">'+k+'</div><div class="v">'+(esc(String(v||'—')))+'</div></div>').join('')+
+    '</div><div class="pill locked">PLAN LOCKED · GOALPOSTS FIXED</div>';
+  $('result').innerHTML='';
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function readPlan(){
+  const p={}; fields.forEach(id=>p[id]=$(id).value.trim()); return p;
+}
+function valid(p){
+  const need=['name','metric','baseline','start','end','scaleAt','stopAt'];
+  const missing=need.filter(k=>!p[k]&&p[k]!==0);
+  if(missing.length){alert('Fill these before locking: '+missing.join(', '));return false}
+  if(new Date(p.end)<new Date(p.start)){alert('The window end must be after the start.');return false}
+  return true;
+}
+function lock(){
+  const p=readPlan(); if(!valid(p))return;
+  p.lockedAt=new Date().toISOString(); plan=p; save(); render();
+}
+function decide(){
+  if(!plan||!plan.lockedAt)return;
+  const observed=parseFloat($('observed').value), n=parseFloat($('n').value);
+  const gaps=parseFloat($('gaps').value||0), bot=parseFloat($('bot').value||0);
+  if(isNaN(observed)||isNaN(n)||n<=0){alert('Enter the observed metric and a positive sample size.');return}
+  const base=parseFloat(plan.baseline), up=plan.direction==='up';
+  const change=base===0?(observed-base):((observed-base)/Math.abs(base))*100;
+  const better=up?change>0:change<0;
+  const scaleAt=parseFloat(plan.scaleAt), stopAt=parseFloat(plan.stopAt);
+  const margin=100/Math.sqrt(n); // indicative, deliberately coarse
+  const flags=[];
+  if(n<100)flags.push(['bad','Sample size '+n+' is under 100 — too thin for a call.']);
+  if(gaps>5)flags.push(['bad','Tracking gaps '+gaps+'% exceed the 5% gate — instrument first.']);
+  if(bot>10)flags.push(['bad','Demo / bot traffic '+bot+'% exceeds the 10% gate — filter and rerun.']);
+  if(gaps>0&&gaps<=5)flags.push(['warn','Tracking gaps '+gaps+'% are within the 5% gate but not clean.']);
+  if(bot>0&&bot<=10)flags.push(['warn','Bot traffic '+bot+'% is within the 10% gate.']);
+  const hard=flags.some(f=>f[0]==='bad');
+  let verdict;
+  if(hard){verdict=['v-data','GATHER MORE DATA','The data-quality gate failed. Fix the flagged issues and rerun — no verdict is issued on bad input.']}
+  else if(better&&Math.abs(change)>=scaleAt){verdict=['v-scale','SCALE','The pre-registered scale threshold was met. Move in one step, keep the diagnostics watching.']}
+  else if(!better&&Math.abs(change)>=stopAt){verdict=['v-stop','STOP','The pre-registered stop threshold was crossed. Shut it down and record the learning.']}
+  else{verdict=['v-iterate','ITERATE','Inside the pre-registered band. Change one thing and run a fresh locked test.']}
+  const memo=[
+    'DECISION MEMO — '+plan.name,
+    'Owner: '+plan.owner,
+    'Plan locked: '+plan.lockedAt+'   Decided: '+new Date().toISOString(),
+    '',
+    'PRE-REGISTERED (unchanged since lock)',
+    '  Primary metric : '+plan.metric+' ('+plan.direction+' is better)',
+    '  Baseline       : '+plan.baseline+' '+plan.unit,
+    '  Window         : '+plan.start+' to '+plan.end,
+    '  Scale at       : ≥ '+scaleAt+'% improvement',
+    '  Stop at        : ≥ '+stopAt+'% deterioration',
+    '  Diagnostics    : '+(plan.diagnostics||'none listed'),
+    '  Hypothesis     : '+plan.hypothesis,
+    '',
+    'OBSERVED',
+    '  Primary metric : '+observed+' '+plan.unit,
+    '  Change         : '+change.toFixed(1)+'%',
+    '  Indicative 95% interval: '+(change-margin).toFixed(1)+'% to '+(change+margin).toFixed(1)+'% (rough; n='+n+')',
+    '  Sample         : '+n,
+    '  Tracking gaps  : '+gaps+'%   Demo/bot traffic: '+bot+'%',
+    '  Other changes  : '+($('note').value.trim()||'none reported'),
+    '',
+    'DATA-QUALITY GATE: '+(hard?'FAIL':'PASS'),
+    ...flags.map(f=>'  - ['+f[0].toUpperCase()+'] '+f[1]),
+    '',
+    'DECISION: '+verdict[1].toUpperCase(),
+    '  '+verdict[2],
+    '',
+    'CORRELATION / CAUSATION',
+    '  This is an observed association inside the test window. Causation is supported only',
+    '  if assignment was randomized and no confounder changed; nothing here asserts that.',
+    '  The interval is indicative, not a precise estimate.'
+  ].join('\n');
+  $('result').innerHTML=
+    '<div class="verdict '+verdict[0]+'"><div class="tag">Verdict</div><div class="headline">'+verdict[1]+'</div><p>'+verdict[2]+'</p></div>'+
+    (flags.length?'<ul class="flags">'+flags.map(f=>'<li class="'+f[0]+'">'+esc(f[1])+'</li>').join('')+'</ul>':'<p class="muted">Data-quality gate passed on all checks.</p>')+
+    '<p class="note">Decision memo — copy into the approval thread</p><div class="memo" id="memo">'+esc(memo)+'</div>';
+}
+$('lock').onclick=lock;
+$('decide').onclick=decide;
+$('sample').onclick=()=>{
+  const today=new Date(), ago=new Date(today.getTime()-14*864e5);
+  const d=x=>x.toISOString().slice(0,10);
+  const set={name:'Pricing page CTA test',owner:'Leomon',metric:'checkout conversion rate',baseline:'4.2',unit:'%',
+    direction:'up',start:d(ago),end:d(today),scaleAt:'10',stopAt:'8',
+    diagnostics:'AOV, bounce rate, support tickets',
+    hypothesis:'A direct price + CTA on the hero raises completed checkouts without hurting order value.'};
+  Object.entries(set).forEach(([k,v])=>$(k).value=v);
+  plan=null; localStorage.removeItem(K); render();
+};
+$('reset').onclick=()=>{
+  if(!confirm('Clear the ledger on this browser?'))return;
+  localStorage.removeItem(K); plan=null;
+  fields.concat(out).forEach(id=>{$(id).value=''});
+  $('gaps').value=0;$('bot').value=0; render();
+};
+load();
+</script>
+</body>
+</html>
